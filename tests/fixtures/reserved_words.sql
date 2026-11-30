@@ -20,7 +20,8 @@ CREATE TABLE zoo.rw (id INT PRIMARY KEY, `offset` INT, `vector` INT, `position` 
 -- stores the view with every name quoted.
 CREATE VIEW zoo.v_rw AS SELECT offset FROM zoo.rw;
 
--- LOAD_FAIL reserved_word_in_code (1064), one per object below.
+-- LOAD_FAIL reserved_word_in_code (1064), one per object below. p_local uses
+-- vector, reserved from 11.8: it carries that note and loads on 11.4.14.
 CREATE PROCEDURE zoo.p_rw() SELECT offset FROM zoo.rw;
 CREATE PROCEDURE zoo.p_param(offset INT) SELECT offset;
 CREATE EVENT zoo.e_rw ON SCHEDULE EVERY 1 DAY DO UPDATE zoo.rw SET offset = offset + 1;
@@ -54,8 +55,8 @@ DELIMITER ;
 
 -- zoo3: a word reserved only from a later MariaDB release. to_date is reserved
 -- from 12.3. Both findings carry the note "(reserved on MariaDB 12.3 and
--- later)": SIGN_OFF for the column, LOAD_FAIL for p_dt. Loads on 11.8.9, fails
--- 1064 on 12.3.3 and 13.1.1.
+-- later)": SIGN_OFF for the column, LOAD_FAIL for p_dt. Loads on 11.4.14 and
+-- 11.8.9, fails 1064 on 12.3.3 and 13.1.1.
 DROP DATABASE IF EXISTS zoo3;
 CREATE DATABASE zoo3;
 CREATE TABLE zoo3.emp (id INT PRIMARY KEY, `to_date` DATE);

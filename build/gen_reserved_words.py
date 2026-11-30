@@ -29,11 +29,16 @@ for s in series_list:
     for w in sorted(sets[s]):
         first.setdefault(w, s)
 
+# The list records words reserved from a release onward. A word that a later
+# tested release stops reserving cannot be described that way, so it is left
+# out and named here instead of being listed with a note that would be wrong.
 for w, s in sorted(first.items()):
-    for later in series_list[series_list.index(s) + 1:]:
-        if w not in sets[later]:
-            sys.stderr.write("WARNING: %s is reserved on %s but not on %s; "
-                             "recorded as since %s\n" % (w, s, later, s))
+    gone = [x for x in series_list[series_list.index(s) + 1:] if w not in sets[x]]
+    if gone:
+        sys.stderr.write("NOTE: %s is reserved on %s but not on %s; not listed "
+                         "(the list records words reserved from a release onward)\n"
+                         % (w, s, ", ".join(gone)))
+        del first[w]
 
 entries = sorted(first.items(), key=lambda kv: (key(kv[1]), kv[0]))
 targets = [full for _, full in sorted(mariadb, key=lambda t: key(t[0]))]

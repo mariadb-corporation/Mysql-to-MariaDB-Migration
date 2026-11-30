@@ -14,28 +14,28 @@ so it may have been reserved earlier than shown; older releases were not
 tested.
 """
 
-TESTED_TARGETS = ('11.8.9', '12.3.3', '13.1.1')
+TESTED_TARGETS = ('11.4.14', '11.8.9', '12.3.3', '13.1.1')
 TESTED_SOURCES = ('8.0.46', '8.4.13')
-BASELINE_SERIES = "11.8"
+BASELINE_SERIES = "11.4"
 
 MARIADB_ONLY = {
-    "CURRENT_ROLE": "11.8",
-    "DELETE_DOMAIN_ID": "11.8",
-    "DO_DOMAIN_IDS": "11.8",
-    "IGNORE_DOMAIN_IDS": "11.8",
-    "MASTER_DEMOTE_TO_REPLICA": "11.8",
-    "MASTER_DEMOTE_TO_SLAVE": "11.8",
-    "OFFSET": "11.8",
-    "PAGE_CHECKSUM": "11.8",
-    "PARSE_VCOL_EXPR": "11.8",
-    "PORTION": "11.8",
-    "REF_SYSTEM_ID": "11.8",
-    "RETURNING": "11.8",
-    "SQL_AFTER_GTIDS": "11.8",
-    "SQL_BEFORE_GTIDS": "11.8",
-    "STATS_AUTO_RECALC": "11.8",
-    "STATS_PERSISTENT": "11.8",
-    "STATS_SAMPLE_PAGES": "11.8",
+    "CURRENT_ROLE": "11.4",
+    "DELETE_DOMAIN_ID": "11.4",
+    "DO_DOMAIN_IDS": "11.4",
+    "IGNORE_DOMAIN_IDS": "11.4",
+    "MASTER_DEMOTE_TO_REPLICA": "11.4",
+    "MASTER_DEMOTE_TO_SLAVE": "11.4",
+    "OFFSET": "11.4",
+    "PAGE_CHECKSUM": "11.4",
+    "PARSE_VCOL_EXPR": "11.4",
+    "PORTION": "11.4",
+    "REF_SYSTEM_ID": "11.4",
+    "RETURNING": "11.4",
+    "SQL_AFTER_GTIDS": "11.4",
+    "SQL_BEFORE_GTIDS": "11.4",
+    "STATS_AUTO_RECALC": "11.4",
+    "STATS_PERSISTENT": "11.4",
+    "STATS_SAMPLE_PAGES": "11.4",
     "VECTOR": "11.8",
     "CONVERSION": "12.3",
     "CURRENT_PATH": "12.3",

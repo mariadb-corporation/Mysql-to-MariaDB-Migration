@@ -187,8 +187,12 @@ the test of the scanner's skip rules (`LIMIT ... OFFSET`, `t.offset`,
 `@offset`, `CURRENT_ROLE()`, comments and literals). `zoo.p_ok` is the same
 control inside `zoo`.
 
-`zoo3` shows why version-dependent words are annotated and not dropped:
-`p_dt` loads on 11.8.9 and fails with 1064 on 12.3.3 and 13.1.1.
+`zoo3` and `zoo.p_local` show why version-dependent words are annotated and
+not dropped. `p_dt` (`to_date`, reserved from 12.3) loads on 11.4.14 and
+11.8.9 and fails with 1064 on 12.3.3 and 13.1.1. `p_local` (`vector`, reserved
+from 11.8) loads on 11.4.14 and fails on 11.8.9 and later. The report lists
+all six LOAD_FAIL objects whatever the target; on 11.4.14 four of them fail
+(`p_rw`, `p_param`, `e_rw` and `rw.t_rw`), so the count is an upper bound.
 
 The scanner's rules are also covered without a database:
 `python3 -m unittest discover tests/unit`. The word list in
