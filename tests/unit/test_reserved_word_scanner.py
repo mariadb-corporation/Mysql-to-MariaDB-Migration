@@ -2,6 +2,7 @@
 
 Run from the repo root:  python3 -m unittest discover tests/unit
 """
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -203,6 +204,16 @@ class ReportsThroughTheFramework(unittest.TestCase):
         self.assertIn("TO_DATE (reserved on MariaDB 12.3 and later)", text)
         self.assertIn("zoo.rw.vector", text)
         self.assertIn("Table or view named after a MariaDB-reserved word", text)
+
+
+class SqlListsInSync(unittest.TestCase):
+    """sql/checks/reserved_word_*.sql carry a copy of the word list; it must match."""
+
+    def test_sync_check_passes(self):
+        root = Path(__file__).resolve().parents[2]
+        p = subprocess.run([sys.executable, str(root / "build" / "sync_reserved_sql.py"), "--check"],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
 
 
 if __name__ == "__main__":
