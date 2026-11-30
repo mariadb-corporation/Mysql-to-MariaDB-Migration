@@ -7,6 +7,20 @@ carry generated notes; this file covers promoted releases, so this section is
 retitled when 1.6.0 is promoted and published to the downloads page.
 
 ### Added
+- Reserved-word checks. MariaDB reserves some words MySQL does not (`OFFSET`,
+  `VECTOR`, `RETURNING`, `CURRENT_ROLE` and others). A routine, trigger or event
+  that uses one as an unquoted identifier stops the load with error 1064 and is
+  listed under LOAD FAILURES; the run phase's load-failure prompt includes it.
+  Tables, views and columns named after one load fine, because the dump quotes
+  every name. They are listed under SIGN-OFF so the application team knows its
+  unquoted SQL will fail after cutover. A word reserved only from a later
+  release, such as `to_date` from MariaDB 12.3, is marked with that release.
+  Tested against MariaDB 11.4.14, 11.8.9, 12.3.3 and 13.1.1 and MySQL 8.0 and
+  8.4 sources. Findings are not filtered by the target version, so on an older
+  target the counts are an upper bound: a word that target does not reserve is
+  listed with the release that does. MySQL 5.7 sources are not yet covered for
+  words that MySQL 8 reserves but 5.7 does not, such as `OVER` and `ROWS`. The
+  word list is generated from live servers by `build/gen_reserved_words.sh`.
 - Migration findings in the assess phase, split by what the operator has to do
   about them: LOAD FAILURES stop the load partway through, SIGN-OFF items load
   and then behave differently, INFORMATIONAL items are resolved on the target.
