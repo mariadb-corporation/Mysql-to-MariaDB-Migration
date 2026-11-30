@@ -49,6 +49,7 @@ SCHEMA_SCOPED=(
   generated_columns load_fail_objects not_enforced_constraints
   source_collations invisible_indexes general_tablespaces
   autoextend_size schema_default_encryption
+  reserved_word_identifiers reserved_word_bodies
 )
 
 CHECKS_DIR="${CHECKS_DIR:-$ROOT/sql/checks}"
@@ -132,6 +133,8 @@ SQL_FILES=(
   "$CHECKS_DIR/general_tablespaces.sql"
   "$CHECKS_DIR/autoextend_size.sql"
   "$CHECKS_DIR/schema_default_encryption.sql"
+  "$CHECKS_DIR/reserved_word_identifiers.sql"
+  "$CHECKS_DIR/reserved_word_bodies.sql"
 )
 
 _view_tmp="$(mktemp)"

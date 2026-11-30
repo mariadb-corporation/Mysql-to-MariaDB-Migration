@@ -25,7 +25,7 @@ fi
 # -------------------------------------------------------------------------
 
 # Define tool versioning
-MIG_TOOL_VERSION="1.6.0-m.4"
+MIG_TOOL_VERSION="1.6.0-m.5"
 MIG_TOOL_BUILD="20261126"
 
 # How this tool was invoked, for help text. The bundle overrides it.

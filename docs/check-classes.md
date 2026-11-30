@@ -45,6 +45,7 @@ These carry a `class` in `report.json` and render in
 | `functional_indexes` | HIGH | LOAD_FAIL | 1064 | Key part emitted bare, no version comment. Loaded on all three targets: every one aborts at the `CREATE TABLE` and leaves the schema empty, so the index is never silently dropped. Not probed — the probe needs a writable database, and the target schema does not exist at assess time. |
 | `not_enforced_check` | HIGH | LOAD_FAIL | 4025 | Only where rows violate the predicate. Decided by a `COUNT` per constraint against the source, not by the constraint's existence. |
 | `schema_default_encryption` | HIGH | LOAD_FAIL | — | Nothing errors: MariaDB drops the clause and tables created afterwards land unencrypted. Classed as a failure rather than a sign-off because the loss is silent and ongoing. |
+| `reserved_word_in_code` | HIGH | LOAD_FAIL | 1064 | Routine, trigger and event bodies are dumped as written, so an unquoted reserved word stops the load. Loaded on 11.4.14, 11.8.9, 12.3.3 and 13.1.1: the five failing `zoo` objects abort with 1064 on 11.8.9 and later, and on 11.4.14 all but `p_local` (`vector`, reserved from 11.8) do, while `LIMIT ... OFFSET`, `t.offset`, `@offset`, `CURRENT_ROLE()` and words inside comments or literals load clean. Found by tokenising the body (`orchestrator/reserved_scan.py`), not by pattern, so views are excluded (the server stores them quoted). Not probed: a word reserved only from a later release (`vector`, 11.8+; `to_date`, 12.3+) is reported with a version note, since support moves between releases. Words inside dynamic SQL strings are not found; they fail when run, not at load. |
 | `mysql_only_function` | HIGH | RUNTIME_FAIL | 1305 | Function names resolve at execution, not parse. Verified on 12.3.3: loads, migration reports success, first call raises 1305. |
 | `invisible_columns` | HIGH | SIGN_OFF | — | Clause sits inside `/*!80023 */`, which MariaDB skips (MDEV-5009), so it cannot be probed and is dropped on every version. |
 | `invisible_indexes` | MEDIUM | SIGN_OFF | — | Same mechanism, `/*!80000 */`. Index becomes visible and the optimizer starts using it. |
@@ -52,6 +53,8 @@ These carry a `class` in `report.json` and render in
 | `not_enforced_check_clean` | HIGH | SIGN_OFF | — | Loads today; enforcement switches on for future writes. |
 | `general_tablespace` | MEDIUM | SIGN_OFF | — | `/*!50100 */`. Reading it needs `PROCESS` on the source; see `tablespace_check_unprivileged`. |
 | `autoextend_size` | LOW | SIGN_OFF | — | `/*!80023 */`. Parses on 12.3+, but the dump hides it there too, which is why probing it would mislead. |
+| `reserved_word_table` | MEDIUM | SIGN_OFF | — | The dump quotes every name, so the table or view loads. Application SQL that uses the name without backticks fails afterwards. Version note on words reserved only from a later release. |
+| `reserved_word_column` | MEDIUM | SIGN_OFF | — | Same. Loaded on 11.4.14, 11.8.9, 12.3.3 and 13.1.1 (`zoo.rw`, `zoo3.emp`); the failure is in the application's unquoted SQL, not the load. |
 | `aliased_0900_collation` | LOW | INFO | — | Untagged `_0900_` collations alias to `uca1400` on the target. Loads and sorts; UCA 9.0.0 vs 14.0.0 weights can still differ. |
 
 ---
