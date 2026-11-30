@@ -80,3 +80,4 @@ for p in $MARIADB_PORTS; do
 done
 
 python3 "$ROOT/build/gen_reserved_words.py" "$WORK" "$OUT"
+python3 "$ROOT/build/sync_reserved_sql.py"
