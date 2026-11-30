@@ -138,6 +138,17 @@ FEATURES: Dict[str, Dict[str, str]] = {
         # that does not exist at assess time.
     },
 
+    "reserved_word_in_code": {
+        "title": "MariaDB-reserved word used as an identifier in stored code",
+        "class": CLASS_LOAD_FAIL,
+        "severity": "HIGH",
+        "error": "1064",
+        "remedy": "Routine, trigger and event bodies are dumped as written, so "
+                  "the load stops at this object. Quote the name with backticks "
+                  "in the object, or rename it, on the source before migrating. "
+                  "Words marked with a MariaDB version are reserved only from that release; an older target loads them.",
+    },
+
     # --- SIGN_OFF: these load, then behave differently ---
     "schema_default_encryption": {
         "title": "Database DEFAULT ENCRYPTION='Y' is dropped on the target",
@@ -196,6 +207,24 @@ FEATURES: Dict[str, Dict[str, str]] = {
         "change": "Dropped. Tablespace extension reverts to the MariaDB default.",
     },
 
+    "reserved_word_table": {
+        "title": "Table or view named after a MariaDB-reserved word",
+        "class": CLASS_SIGN_OFF,
+        "severity": "MEDIUM",
+        "change": "Loads, because the dump quotes every name. Application SQL "
+                  "that uses the name without backticks fails with a syntax "
+                  "error after cutover: quote it in the application, or rename "
+                  "it. Words marked with a MariaDB version are reserved only from that release; an older target loads them.",
+    },
+    "reserved_word_column": {
+        "title": "Column named after a MariaDB-reserved word",
+        "class": CLASS_SIGN_OFF,
+        "severity": "MEDIUM",
+        "change": "Loads, because the dump quotes every name. Application SQL "
+                  "that uses the name without backticks fails with a syntax "
+                  "error after cutover: quote it in the application, or rename "
+                  "it. Words marked with a MariaDB version are reserved only from that release; an older target loads them.",
+    },
     "target_replication_db_filter": {
         "title": "Target has a database-level replication filter",
         "class": CLASS_SIGN_OFF,
@@ -348,6 +377,9 @@ SIGN_OFF_LAYOUT: Dict[str, Dict[str, Any]] = {
     "srid_columns": {"type": "COLUMN", "name": (1, 2), "detail": 3},
     "general_tablespace": {"type": "TABLE", "name": (1,), "detail": 2},
     "autoextend_size": {"type": "TABLE", "name": (1,), "detail": 2},
+    # (schema, table, word) and (schema, table, column, word)
+    "reserved_word_table": {"type": "TABLE", "name": (1,), "detail": 2},
+    "reserved_word_column": {"type": "COLUMN", "name": (1, 2), "detail": 3},
     # (schema, table, index, non_unique, seq_in_index, expression). Deduped
     # to one row per index by the caller -- the TSV has one row per key part.
     "functional_indexes": {"type": "INDEX", "name": (1, 2), "detail": 5},

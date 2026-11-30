@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .report import Gate, GateStatus, WarningItem, Report
 from . import load_failures as lf
 from . import probes as cap_probes
+from . import reserved_scan, reserved_words
 
 
 def _default_mysql_bin() -> str:
@@ -744,6 +745,20 @@ def run_assessment_checks(
     invisible_cols_rows = _filter_by_schema(_read_tsv(pre / "invisible_columns.tsv"), _sel_dbs)
     srid_rows = _filter_by_schema(_read_tsv(pre / "gis_srid_usage.tsv"), _sel_dbs)
 
+    # Reserved-word checks (MIGTK-52). Body findings join the load-failure
+    # rows; table and column names go to sign-off. Version-dependent words
+    # carry a note rather than being pruned: see reserved_scan.label().
+    rw_identifiers = _filter_by_schema(_read_tsv(pre / "reserved_word_identifiers.tsv"), _sel_dbs)
+    rw_bodies = _filter_by_schema(_read_tsv(pre / "reserved_word_bodies.tsv"), _sel_dbs)
+    load_fail_objs = load_fail_objs + [
+        r[:5] + [reserved_scan.label(r[5])]
+        for r in reserved_scan.scan_rows(rw_bodies, reserved_words.words())
+    ]
+    rw_table_rows = [[r[0], r[2], reserved_scan.label(r[4])]
+                     for r in rw_identifiers if len(r) >= 5 and r[1] in ("TABLE", "VIEW")]
+    rw_column_rows = [[r[0], r[2], r[3], reserved_scan.label(r[4])]
+                      for r in rw_identifiers if len(r) >= 5 and r[1] == "COLUMN"]
+
     # Source/target
     version = mysql_version[0][0].strip() if mysql_version and mysql_version[0] else ""
     env_cfg = _effective_env_cfg(cfg)
@@ -1006,6 +1021,8 @@ def run_assessment_checks(
             "schema_default_encryption": schema_enc,
             "functional_indexes": func_indexes_deduped,
             "target_replication_db_filter": repl_filter_rows,
+            "reserved_word_table": rw_table_rows,
+            "reserved_word_column": rw_column_rows,
         },
     )
 

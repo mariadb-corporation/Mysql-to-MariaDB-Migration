@@ -23,6 +23,8 @@ Pure functions, standard library only: tests/unit exercises them directly.
 
 from typing import Dict, Iterable, List, Optional, Sequence
 
+from . import reserved_words
+
 FEATURE = "reserved_word_in_code"
 ERROR = "1064"
 
@@ -195,3 +197,18 @@ def scan_rows(rows: Sequence[Sequence[str]], words: Iterable[str]) -> List[List[
         for word in sorted(found):
             out.append([schema, FEATURE, ERROR, otype, name, word])
     return out
+
+
+def label(word: str) -> str:
+    """The word, plus the MariaDB release that first reserves it when that varies.
+
+    Words reserved on every tested target are returned as they are. The others
+    carry a note, so a finding on a target older than that release reads as the
+    caution it is: that object loads there, and fails from the named release.
+    """
+    try:
+        if reserved_words.is_version_dependent(word):
+            return "%s (reserved on MariaDB %s and later)" % (word, reserved_words.since(word))
+    except KeyError:
+        pass
+    return word

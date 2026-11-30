@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from orchestrator import reserved_scan as rs  # noqa: E402
+from orchestrator import load_failures as lf  # noqa: E402
 
 WORDS = {"OFFSET", "VECTOR", "CURRENT_ROLE", "STATS_PERSISTENT", "TO_DATE", "RETURNING"}
 
@@ -162,6 +163,46 @@ class ScanRows(unittest.TestCase):
     def test_multibyte_text_survives_the_hex_round_trip(self):
         rows = [self.body("s", "PROCEDURE", "p", "SELECT 'caf\u00e9 \u2603' AS x, offset FROM t")]
         self.assertEqual(rs.scan_rows(rows, WORDS)[0][-1], "OFFSET")
+
+
+class Label(unittest.TestCase):
+    def test_version_dependent_word_is_annotated(self):
+        self.assertIn("12.3", rs.label("TO_DATE"))
+
+    def test_word_reserved_everywhere_is_plain(self):
+        self.assertEqual(rs.label("OFFSET"), "OFFSET")
+
+    def test_unknown_word_is_plain(self):
+        self.assertEqual(rs.label("NOT_A_WORD"), "NOT_A_WORD")
+
+
+class ReportsThroughTheFramework(unittest.TestCase):
+    """The new features are wired into load_failures: class, count, report text."""
+
+    def setUp(self):
+        self.result = lf.collect(
+            [["zoo", "reserved_word_in_code", "1064", "PROCEDURE", "p_rw", rs.label("OFFSET")],
+             ["zoo", "reserved_word_in_code", "1064", "PROCEDURE", "p_dt", rs.label("TO_DATE")]],
+            [],
+            sign_off_rows={
+                "reserved_word_table": [["zoo", "offset", "OFFSET"]],
+                "reserved_word_column": [["zoo", "rw", "vector", "VECTOR"]],
+            },
+        )
+
+    def test_classes_and_counts(self):
+        self.assertEqual(self.result.count, 2)
+        self.assertEqual(self.result.sign_off_count, 2)
+        self.assertEqual(lf.feature_class("reserved_word_in_code"), lf.CLASS_LOAD_FAIL)
+        self.assertEqual(lf.feature_class("reserved_word_column"), lf.CLASS_SIGN_OFF)
+
+    def test_report_names_the_objects_and_the_version_note(self):
+        text = lf.render_report(self.result, ["zoo"])
+        self.assertIn("MariaDB-reserved word used as an identifier in stored code", text)
+        self.assertIn("zoo.p_rw", text)
+        self.assertIn("TO_DATE (reserved on MariaDB 12.3 and later)", text)
+        self.assertIn("zoo.rw.vector", text)
+        self.assertIn("Table or view named after a MariaDB-reserved word", text)
 
 
 if __name__ == "__main__":
