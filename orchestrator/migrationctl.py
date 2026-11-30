@@ -16,6 +16,7 @@ from .report import Report, GateStatus, StepStatus
 from .runner import run_step
 from .checks import run_assessment_checks, AssessmentResult
 from . import load_failures as lf
+from . import reserved_scan, reserved_words
 
 app = typer.Typer(add_completion=False, help="MySQL -> MariaDB migration orchestrator\n© 2026 MariaDB plc ")
 
@@ -230,6 +231,24 @@ def _gate_run_on_load_failures(out: Path, env: Dict[str, str], report: Report) -
     except OSError as exc:
         report.log(f"WARN: could not read {tsv}: {exc}")
         return True
+
+    # Reserved-word findings in stored code (MIGTK-52). The bodies arrive
+    # hex-encoded and need the scanner, so they are not in load_fail_objects.tsv.
+    rw_tsv = out / "precheck" / "reserved_word_bodies.tsv"
+    if rw_tsv.is_file():
+        try:
+            rw_rows = [ln.split("\t") for ln in
+                       rw_tsv.read_text(encoding="utf-8", errors="replace").splitlines()
+                       if ln.strip()]
+        except OSError as exc:
+            report.log(f"WARN: could not read {rw_tsv}: {exc}")
+            rw_rows = []
+        if selected:
+            rw_rows = [r for r in rw_rows if r and r[0] in selected]
+        blocking.extend(
+            r[:5] + [reserved_scan.label(r[5])]
+            for r in reserved_scan.scan_rows(rw_rows, reserved_words.words())
+        )
 
     if not blocking:
         return True
