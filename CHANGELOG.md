@@ -2,9 +2,10 @@
 
 ## [Unreleased]
 
-Ships as 1.6.0. Milestone tags (`v1.6.0-m.N`) are pre-releases on GitHub and
-carry generated notes; this file covers promoted releases, so this section is
-retitled when 1.6.0 is promoted and published to the downloads page.
+## [1.6.0] - 2026-12-02
+First release since 1.5.0: assess-phase load-failure detection with
+target-probed classification and a sign-off gate, binlog-mode filter and
+variable checks, and a self-contained single-file bundle.
 
 ### Added
 - Reserved-word checks. MariaDB reserves some words MySQL does not (`OFFSET`,
