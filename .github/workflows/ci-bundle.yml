@@ -77,6 +77,13 @@ jobs:
               echo "missing from bundle: $f" >&2; exit 1; }
           done
 
+          # The PDF is matched by prefix: the dated filename changes.
+          for d in "" "_payload/"; do
+            unzip -l "$PYZ" \
+              | grep -qE " ${d}MariaDB_Software_License_Terms_.*\\.pdf$" || {
+                echo "missing from bundle: ${d}MariaDB terms PDF" >&2; exit 1; }
+          done
+
           echo "VERSION=$BUNDLED" >> "$GITHUB_ENV"
           sha256sum "$PYZ"
 
