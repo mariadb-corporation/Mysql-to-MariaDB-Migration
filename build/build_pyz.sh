@@ -70,16 +70,20 @@ cp "${REPO_ROOT}/${NOTICE}" "${BUILD_DIR}/_payload/"
 cp "${REPO_ROOT}/${NOTICE}" "${BUILD_DIR}/"
 # MariaDB's own terms travel with the bundle too. LICENSE.md is the notice;
 # the PDF is the full terms, which an air-gapped host cannot fetch.
-licfound=0
-for lic in LICENSE.md MariaDB_Software_License_Terms_2026-10-16.pdf; do
-    if [[ -f "${REPO_ROOT}/${lic}" ]]; then
-        cp "${REPO_ROOT}/${lic}" "${BUILD_DIR}/_payload/"
-        cp "${REPO_ROOT}/${lic}" "${BUILD_DIR}/"
-        licfound=1
-    fi
-done
-[[ "$licfound" -eq 1 ]] || {
-    echo "MariaDB terms not found at repo root" >&2; exit 1; }
+[[ -f "${REPO_ROOT}/LICENSE.md" ]] || {
+    echo "LICENSE.md not found at repo root" >&2; exit 1; }
+cp "${REPO_ROOT}/LICENSE.md" "${BUILD_DIR}/_payload/"
+cp "${REPO_ROOT}/LICENSE.md" "${BUILD_DIR}/"
+
+# Match by prefix so the dated filename can change without breaking the build.
+shopt -s nullglob
+licpdf=( "${REPO_ROOT}"/MariaDB_Software_License_Terms_*.pdf )
+shopt -u nullglob
+[[ "${#licpdf[@]}" -eq 1 ]] || {
+    echo "expected exactly one MariaDB_Software_License_Terms_*.pdf at repo root, found ${#licpdf[@]}" >&2
+    exit 1; }
+cp "${licpdf[0]}" "${BUILD_DIR}/_payload/"
+cp "${licpdf[0]}" "${BUILD_DIR}/"
 
 # Entry point.
 cp build/pyz_main.py "${BUILD_DIR}/__main__.py"

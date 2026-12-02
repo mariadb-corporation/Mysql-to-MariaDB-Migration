@@ -169,6 +169,10 @@ variable checks, and a self-contained single-file bundle.
   (`LATERAL`, `->>`, `MEMBER OF`) are unaffected -- the parser rejects those at
   load time, as verified by a real load against 12.3.3.
 
+- Bundle now carries the MariaDB Software License Terms PDF. The build copied
+  it by a dated filename that had changed; it is matched by prefix and checked
+  in CI.
+
 ### Known limitations
 - Matching against object bodies is textual, so a construct named inside a
   string literal or comment is reported.
