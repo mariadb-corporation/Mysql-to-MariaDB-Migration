@@ -106,7 +106,7 @@ First-run prompts can be controlled for unattended or CI hosts:
 - MySQL: 5.7, 8.0, 8.4
 - MariaDB: Supported Enterprise and Community editions
 - MariaDB Cloud as a target (validated for Offline Copy (`staged`), Parallel Restartable Streaming Copy (`two_step`), and Serial Streaming Copy (`one_step`))
-- mariadb-migrator: Tested and built for Linux on x86-64 and ARM64
+- mariadb-migrator: Tested and built for Linux on x86-64 and ARM64, and for macOS
 - macOS: all modes supported. Requires bash 4.4 or newer (`brew install bash`; the launcher prints the exact invocation if the system bash is used) and the `mariadb` client from Homebrew.
 
 Mode-specific notes:
