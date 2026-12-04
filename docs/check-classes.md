@@ -12,7 +12,7 @@ MariaDB.
 | `SIGN_OFF` | Loads clean, then behaves differently. Nothing errors; someone needs to see the change and accept it. |
 | `INFO` | Resolved on this target. Recorded for completeness. |
 
-`severity` (HIGH/MEDIUM/LOW) is a separate axis, kept from before 1.6.1 so
+`severity` (HIGH/MEDIUM/LOW) is a separate axis, kept from before 1.6.0 so
 existing consumers of `report.json` keep working. The two are not
 interchangeable: a HIGH `SIGN_OFF` is silent, a MEDIUM `LOAD_FAIL` stops the
 load.
@@ -44,9 +44,9 @@ These carry a `class` in `report.json` and render in
 | `mysql_only_operator` | HIGH | LOAD_FAIL | 1064 | `MEMBER OF`. `JSON_CONTAINS` is the usual substitute (MDEV-38591). |
 | `functional_indexes` | HIGH | LOAD_FAIL | 1064 | Key part emitted bare, no version comment. Loaded on all three targets: every one aborts at the `CREATE TABLE` and leaves the schema empty, so the index is never silently dropped. Not probed — the probe needs a writable database, and the target schema does not exist at assess time. |
 | `not_enforced_check` | HIGH | LOAD_FAIL | 4025 | Only where rows violate the predicate. Decided by a `COUNT` per constraint against the source, not by the constraint's existence. |
-| `schema_default_encryption` | HIGH | LOAD_FAIL | — | Nothing errors: MariaDB drops the clause and tables created afterwards land unencrypted. Classed as a failure rather than a sign-off because the loss is silent and ongoing. |
 | `reserved_word_in_code` | HIGH | LOAD_FAIL | 1064 | Routine, trigger and event bodies are dumped as written, so an unquoted reserved word stops the load. Loaded on 11.4.14, 11.8.9, 12.3.3 and 13.1.1: the five failing `zoo` objects abort with 1064 on 11.8.9 and later, and on 11.4.14 all but `p_local` (`vector`, reserved from 11.8) do, while `LIMIT ... OFFSET`, `t.offset`, `@offset`, `CURRENT_ROLE()` and words inside comments or literals load clean. Found by tokenising the body (`orchestrator/reserved_scan.py`), not by pattern, so views are excluded (the server stores them quoted). Not probed: a word reserved only from a later release (`vector`, 11.8+; `to_date`, 12.3+) is reported with a version note, since support moves between releases. Words inside dynamic SQL strings are not found; they fail when run, not at load. |
 | `mysql_only_function` | HIGH | RUNTIME_FAIL | 1305 | Function names resolve at execution, not parse. Verified on 12.3.3: loads, migration reports success, first call raises 1305. |
+| `schema_default_encryption` | HIGH | SIGN_OFF | — | Nothing errors: MariaDB drops the clause and tables created afterwards land unencrypted. HIGH severity because the loss is silent and ongoing, but the load itself completes, so it gates on sign-off rather than blocking. |
 | `invisible_columns` | HIGH | SIGN_OFF | — | Clause sits inside `/*!80023 */`, which MariaDB skips (MDEV-5009), so it cannot be probed and is dropped on every version. |
 | `invisible_indexes` | MEDIUM | SIGN_OFF | — | Same mechanism, `/*!80000 */`. Index becomes visible and the optimizer starts using it. |
 | `srid_columns` | MEDIUM | SIGN_OFF | — | `/*!80003 */`. `SRS_ID 0` is excluded — it means no reference system was declared, so there is no constraint to lose. |
@@ -125,7 +125,7 @@ guess.
 | `generated_columns_present` | HIGH | — | The column itself is not the risk: MariaDB accepts both `STORED` and `PERSISTENT`, so the DDL arrives intact. The risk is the expression — a MySQL-only function inside one would behave like `mysql_only_function`, RUNTIME_FAIL rather than LOAD_FAIL — which has not been confirmed for generated columns specifically. |
 | `functional_defaults_present` | MEDIUM | — | `DEFAULT (expression)`. MariaDB supports expression defaults; whether the dump's form parses is untested. |
 | `long_fk_names_detected` | MEDIUM | — | Foreign key names over 60 characters. MariaDB's identifier limit is 64 (`ER_TOO_LONG_IDENT`, 1059), so the check's 60-character threshold implies a suffix or an engine-level limit the documentation does not describe. Worth recovering the reason before classing it; a single `CREATE TABLE` settles the behaviour either way. |
-| `resource_groups_in_use` | MEDIUM | — | No MariaDB equivalent. Not in 1.6.1 scope and never tested. This is the check the original ticket proposed a fourth class (`DECISION`) for; whether one is needed depends on what a load actually does. |
+| `resource_groups_in_use` | MEDIUM | — | No MariaDB equivalent. Not in 1.6.0 scope and never tested. This is the check the original ticket proposed a fourth class (`DECISION`) for; whether one is needed depends on what a load actually does. |
 | `xplugin_active` | HIGH | — | X Protocol on port 33060. Nothing in the dump carries it — the finding is about applications connecting over it, which no class describes well. May belong with the server-level checks above rather than here. |
 
 ---
