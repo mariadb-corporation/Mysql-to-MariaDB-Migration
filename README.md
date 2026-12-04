@@ -64,8 +64,7 @@ See [License](#license) for what each covers.
 ### Release archive
 
 The archive is the full source tree and bootstraps its own Python environment
-on first run. It is attached to the GitHub release; the MariaDB community
-download page carries the bundle only.
+on first run. It is attached to the GitHub release.
 
 ```bash
 tar -xzf MariaDB-migrator-<version>.tar.gz
