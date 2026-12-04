@@ -64,15 +64,14 @@ See [License](#license) for what each covers.
 ### Release archive
 
 The archive is the full source tree and bootstraps its own Python environment
-on first run.
+on first run. It is attached to the GitHub release; the MariaDB community
+download page carries the bundle only.
 
 ```bash
 tar -xzf MariaDB-migrator-<version>.tar.gz
 cd MariaDB-migrator
 ./mariadb-migrator
 ```
-
-The `.zip` archive is equivalent.
 
 On first run the launcher will:
 
@@ -660,4 +659,5 @@ option of the package, so that the bundle stays architecture-independent. No
 Python interpreter is bundled; the tool runs on the host's Python 3.9 or newer.
 
 The release archive does not bundle these packages — it installs them from PyPI
-into a project-local virtual environment on first run.
+into a project-local virtual environment on first run, so it needs network
+access on first run. Use the bundle for an air-gapped install.
