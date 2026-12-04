@@ -45,8 +45,8 @@ The engine reads its connection and tuning settings from `sqldata.cfg`.
 > SQLines Data engine. It was previously distributed as `sqldata`; that legacy
 > name is still auto-detected as a fallback, and its config file and several
 > env vars still carry the `sqldata`/`SQLINESDATA` prefix. Install it from the
-> [MariaDB community page](https://mariadb.com/downloads/community/); if it is
-> not on `PATH`, point `SQLINESDATA_BIN` at the binary.
+> [MariaDB community download page](https://mariadb.com/downloads/community/);
+> if it is not on `PATH`, point `SQLINESDATA_BIN` at the binary.
 
 ### What "Restartable" means
 
