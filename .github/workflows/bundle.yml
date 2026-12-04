@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   bundle:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       GH_TOKEN: ${{ github.token }}
