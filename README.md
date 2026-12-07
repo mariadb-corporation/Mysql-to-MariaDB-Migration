@@ -48,7 +48,17 @@ Older unpacked versions are removed automatically when you run a newer bundle.
 To reset completely, delete `~/.local/share/mariadb-migrator` — it is rebuilt
 on the next run.
 
-Requires Python 3.9 or newer and bash 4.4 or newer.
+The bundle carries the tool's Python *packages*, not Python itself. The host
+must provide:
+
+- **Python 3.9 or newer** — the interpreter that runs the bundle.
+- **bash 4.4 or newer** — runs the migration phase scripts.
+- the **`mariadb` client**, and **`mariadb-mtk`** for Parallel Restartable
+  Streaming Copy (see [Prerequisites](#prerequisites-required)).
+
+What the bundle removes is the dependency install: no pip, no virtual
+environment, no PyPI access. Those host requirements remain, and on an
+air-gapped host they have to come from the OS image or an internal repository.
 
 The bundle carries its licence notices with it. `LICENSE.md` and
 `third-party-licenses.txt` are included in the `.pyz` and are unpacked to
@@ -150,7 +160,7 @@ The same phases are reachable non-interactively via `--assess`, `--plan`, `--run
   current bash (`brew install bash`) and invoke the launcher with it.
 - **MariaDB must be installed and running on the target host before running the tool.** The tool verifies the target version during preflight but does not install MariaDB. 
 - For Replication (`binlog`): MariaDB on the target must additionally be configured per customer requirements (replication user, binlog format, etc.).
-- Python 3.9+ is required on the orchestrator host. On first run the launcher creates a project-local virtual environment (`.venv`) and installs the Python dependencies into it automatically — no manual `pip install` step is needed. On Debian/Ubuntu, install the venv module first: `sudo apt-get install -y python3-venv`.
+- **Python 3.9+ is required on the orchestrator host.** Neither distribution bundles an interpreter. The single-file bundle uses the host's Python directly and needs nothing installed alongside it. The release archive creates a project-local virtual environment (`.venv`) on first run and installs the Python dependencies into it automatically — no manual `pip install` step is needed. On Debian/Ubuntu, install the venv module first: `sudo apt-get install -y python3-venv`.
 - The `mariadb` client must be available on the orchestrator host (used for connectivity, version, and database checks). If it is missing, the launcher detects your platform and offers to install it on first run; you can also install it manually (`dnf install mariadb`, `apt-get install mariadb-client`, `zypper install mariadb-client`, or `brew install mariadb`).
 - For Parallel Restartable Streaming Copy (`two_step`), `mariadb-mtk` — the MariaDB-packaged SQLines Data engine — must be installed. It is available from the [MariaDB community download page](https://mariadb.com/downloads/community/). The launcher auto-detects a `mariadb-mtk` binary on `PATH` (falling back to the legacy `sqldata` name); if it is installed under a different name or location, point `SQLINESDATA_BIN` at its full path.
 - Ensure network connectivity from the orchestrator host to both source MySQL and target MariaDB. (Exception: Offline Copy (`staged`) in `dump_only` or `load_only` phase only needs connectivity to one side.)
